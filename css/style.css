@@ -505,3 +505,27 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .people-row em[data-state="attention"] { color: var(--amber); }
 .people-row em[data-state="error"] { color: var(--red); }
 .people-empty { color: var(--muted); font-size: 11px; }
+
+/* ---------- Aviso para o cuidador ---------- */
+.caregiver-card { display: grid; grid-template-columns: auto 1fr; gap: 20px; padding: 18px; }
+.caregiver-qr-column { display: grid; justify-items: center; align-content: start; gap: 8px; }
+.caregiver-qr { display: grid; place-items: center; width: 184px; height: 184px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #5b6875; font-size: 10px; text-align: center; }
+.caregiver-qr img, .caregiver-qr canvas { display: block; }
+.caregiver-qr-column small { color: var(--muted); font-size: 10px; }
+.caregiver-status { padding: 5px 9px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.caregiver-status[data-state="success"] { background: var(--green-tint); color: var(--green); }
+.caregiver-status[data-state="error"] { background: var(--amber-tint); color: var(--amber); white-space: normal; }
+.caregiver-steps { margin: 0 0 12px; padding-left: 18px; color: var(--text-subtle); font-size: 12px; line-height: 1.6; }
+.caregiver-link-row { margin: 0 0 8px; color: var(--muted); font-size: 11px; word-break: break-all; }
+.caregiver-link-row code { padding: 2px 6px; border-radius: 5px; background: var(--surface-alt); color: var(--ink); font-size: 11px; }
+.caregiver-link-row a { color: var(--nav-active); }
+.caregiver-warning { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--amber-tint); color: var(--text-subtle); font-size: 11px; }
+.caregiver-warning[hidden] { display: none; }
+.caregiver-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.caregiver-ntfy { margin-bottom: 10px; color: var(--text-subtle); font-size: 11px; }
+.caregiver-ntfy summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.caregiver-ntfy p { margin: 8px 0; line-height: 1.5; }
+.caregiver-ntfy-row { display: flex; gap: 8px; }
+.caregiver-ntfy-row input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.caregiver-last { margin: 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 640px) { .caregiver-card { grid-template-columns: 1fr; } }
