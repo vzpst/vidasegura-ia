@@ -17,15 +17,17 @@ export function installPose(app) {
     }
 
     const model = window.poseDetection.SupportedModels?.MoveNet;
-    const singlePoseLightning = window.poseDetection.movenet?.modelType?.SINGLEPOSE_LIGHTNING;
+    const multi = Boolean(app.multiPersonEnabled);
+    const modelType = window.poseDetection.movenet?.modelType?.[multi ? "MULTIPOSE_LIGHTNING" : "SINGLEPOSE_LIGHTNING"];
 
-    if (!model || !singlePoseLightning) {
-        throw new Error("A configuração MoveNet SINGLEPOSE_LIGHTNING não está disponível.");
+    if (!model || !modelType) {
+        throw new Error(`A configuração MoveNet ${multi ? "MULTIPOSE" : "SINGLEPOSE"}_LIGHTNING não está disponível.`);
     }
 
-    const detector = await window.poseDetection.createDetector(model, {
-        modelType: singlePoseLightning
-    });
+    // Várias pessoas: MultiPose com rastreamento, para cada pessoa manter o mesmo id entre quadros.
+    const detector = await window.poseDetection.createDetector(model, multi
+        ? { modelType, enableTracking: true, trackerType: window.poseDetection.TrackerType?.BoundingBox ?? "boundingBox" }
+        : { modelType });
 
     if (session !== app.detectionSession) {
         await detector.dispose();
@@ -151,21 +153,30 @@ export function installPose(app) {
                 return;
             }
 
-            if (poses[0]) {
-                app.drawPose(poses[0]);
+            let primaryPose = poses[0] ?? null;
+            let selection = null;
+            if (app.multiPersonEnabled && poses.length) {
+                selection = app.selectPeople(poses, Date.now());
+                primaryPose = selection.primary?.pose ?? null;
+            }
+
+            if (primaryPose) {
+                app.drawPose(primaryPose);
+                if (selection) app.drawExtraPoses(selection);
                 app.setAiStatus("Analisando");
                 app.lastPersonDetectedAt = Date.now();
-                const analysisResult = app.createAnalysisResult(poses[0]);
+                const analysisResult = app.createAnalysisResult(primaryPose);
                 app.recordAnalysisResult(analysisResult);
                 const motionSample = app.recordMotionInference({
-                    pose: poses[0],
+                    pose: primaryPose,
                     analysisResult,
                     videoWidth: app.camera.videoWidth,
                     videoHeight: app.camera.videoHeight
                 });
                 app.evaluateFallSeverity(app.evaluateFallDetection(motionSample), motionSample);
-                app.updateActivity?.(analysisResult, poses[0], app.camera.videoWidth, app.camera.videoHeight);
-                app.updateRoutineReadouts?.(analysisResult, poses[0], app.camera.videoWidth, app.camera.videoHeight);
+                app.updateActivity?.(analysisResult, primaryPose, app.camera.videoWidth, app.camera.videoHeight);
+                app.updateRoutineReadouts?.(analysisResult, primaryPose, app.camera.videoWidth, app.camera.videoHeight);
+                if (selection) app.processExtraPeople(selection, app.camera.videoWidth, app.camera.videoHeight);
                 const posture = analysisResult.posture.state === "INCONCLUSIVA" ? null : analysisResult.posture.state;
                 const stablePosture = app.updatePostureHistory(posture);
                 if (stablePosture) app.recordPositionChange(stablePosture, analysisResult.timestamp);

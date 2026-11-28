@@ -488,3 +488,20 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .sim-step:hover { border-color: var(--button-hover-border); background: var(--button-hover-bg); color: var(--nav-active); }
 .sim-step:focus-visible { outline: 2px solid var(--nav-active); outline-offset: 2px; }
 #readoutSource { color: var(--nav-active); }
+
+/* ---------- Várias pessoas ---------- */
+.multi-toggle { margin-left: 0; }
+.multi-toggle input:disabled + .sim-switch { opacity: .5; }
+.people-panel { margin: 12px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); }
+.people-panel[hidden] { display: none; }
+.people-panel .eyebrow { margin-bottom: 8px; }
+.people-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.people-row { --person-color: #39c99a; display: grid; grid-template-columns: 30px 1fr auto; gap: 9px; align-items: center; padding: 7px 8px; border-radius: 8px; background: var(--surface); }
+.people-badge { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--person-color); color: #fff; font: 800 11px 'Manrope', sans-serif; }
+.people-row strong { display: block; color: var(--ink); font-size: 11.5px; }
+.people-row small { display: block; color: var(--muted); font-size: 10px; }
+.people-row em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--green); }
+.people-row em[data-state="processing"] { color: var(--nav-active); }
+.people-row em[data-state="attention"] { color: var(--amber); }
+.people-row em[data-state="error"] { color: var(--red); }
+.people-empty { color: var(--muted); font-size: 11px; }

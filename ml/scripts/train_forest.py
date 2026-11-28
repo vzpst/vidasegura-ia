@@ -87,6 +87,18 @@ def macro_f1(y_true, y_pred) -> float:
     return float(f1_score(y_true, y_pred, labels=list(range(len(POSTURE_LABELS))), average="macro", zero_division=0))
 
 
+def roc_auc_macro(probabilities, y_true) -> float | None:
+    """ROC-AUC macro um-contra-todos. None quando alguma classe não aparece no teste."""
+    import numpy as np
+    from sklearn.metrics import roc_auc_score
+
+    classes = list(range(len(POSTURE_LABELS)))
+    y_true = np.asarray(y_true)
+    if len(set(y_true.tolist())) < len(classes):
+        return None
+    return float(roc_auc_score(y_true, probabilities, multi_class="ovr", average="macro", labels=classes))
+
+
 def rejection_curve(probabilities, y_true) -> list[dict[str, float]]:
     import numpy as np
 
@@ -175,6 +187,7 @@ def run(args) -> dict[str, Any]:
 
     model_names = list(build_models(args.seed))
     scores: dict[str, dict[str, list[float]]] = {name: defaultdict(list) for name in model_names}
+    auc_scores: dict[str, dict[str, list[float]]] = {name: defaultdict(list) for name in model_names}
     geometric_scores: list[float] = []
     rejection: dict[str, list[list[dict]]] = defaultdict(list)
     viewpoint_scores: dict[str, list[float]] = defaultdict(list)
@@ -206,6 +219,7 @@ def run(args) -> dict[str, Any]:
             model.fit(x_train, y_train)
             for scenario, (x_test, y_test) in test_matrices.items():
                 scores[name][scenario].append(macro_f1(y_test, model.predict(x_test)))
+                auc_scores[name][scenario].append(roc_auc_macro(model.predict_proba(x_test), y_test))
             if name == "random_forest":
                 x_clean, y_clean = test_matrices["sem_oclusao"]
                 prediction = model.predict(x_clean)
@@ -256,6 +270,8 @@ def run(args) -> dict[str, Any]:
         "oclusao_no_treino": not args.sem_oclusao_no_treino,
         "macro_f1": {name: {scenario: summarize(values) for scenario, values in by_scenario.items()}
                      for name, by_scenario in scores.items()},
+        "roc_auc_macro_ovr": {name: {scenario: summarize(values) for scenario, values in per.items()}
+                              for name, per in auc_scores.items()},
         "macro_f1_regra_geometrica_sem_oclusao": summarize(geometric_scores) if geometric_scores else
             "indisponível: os registros não trazem geometric_prediction",
         "random_forest_macro_f1_por_ponto_de_vista": {k: summarize(v) for k, v in viewpoint_scores.items()},
@@ -300,6 +316,11 @@ def markdown_report(report: dict[str, Any]) -> str:
     for scenario in report["macro_f1"]["random_forest"]:
         lines.append(f"| {scenario} | {_fmt(report['macro_f1']['regressao_logistica'][scenario])} | "
                      f"{_fmt(report['macro_f1']['random_forest'][scenario])} |")
+    lines += ["", "## ROC-AUC macro (um-contra-todos, média ± desvio entre folds)\n",
+              "| Cenário de teste | Regressão logística | Random Forest |", "|---|---|---|"]
+    for scenario in report["roc_auc_macro_ovr"]["random_forest"]:
+        lines.append(f"| {scenario} | {_fmt(report['roc_auc_macro_ovr']['regressao_logistica'][scenario])} | "
+                     f"{_fmt(report['roc_auc_macro_ovr']['random_forest'][scenario])} |")
     geometric = report["macro_f1_regra_geometrica_sem_oclusao"]
     lines += ["", f"Regra geométrica atual (sem oclusão): {_fmt(geometric) if isinstance(geometric, dict) else geometric}", "",
               "## Random Forest por ponto de vista\n", "| Ponto de vista | Macro F1 |", "|---|---|"]

@@ -28,7 +28,7 @@ from typing import Any
 from common import FEATURE_TRANSFORM_VERSION, POSTURE_LABELS, feature_order, read_jsonl_files, training_sample_reasons
 from import_mpii import PUBLIC_CAPTURE_METHOD, PUBLIC_ORIGIN
 from occlusion import OCCLUSION_SCENARIOS, augment_records
-from train_forest import ML_ROOT, build_models, geometric_baseline, macro_f1, rejection_curve, to_matrix
+from train_forest import ML_ROOT, build_models, geometric_baseline, macro_f1, rejection_curve, roc_auc_macro, to_matrix
 
 BROWSER_TREES = 60
 BROWSER_MAX_DEPTH = 12
@@ -97,7 +97,8 @@ def evaluate(model, records, seed) -> dict[str, Any]:
         features, labels = to_matrix(occluded)
         predictions = model.predict(features)
         report["por_cenario"][name] = {"n": len(occluded), "macro_f1": macro_f1(labels, predictions),
-                                       "acuracia": float((predictions == labels).mean())}
+                                       "acuracia": float((predictions == labels).mean()),
+                                       "roc_auc": roc_auc_macro(model.predict_proba(features), labels)}
         if name == "sem_oclusao":
             report["matriz_confusao"] = confusion_matrix(labels, predictions,
                                                          labels=list(range(len(POSTURE_LABELS)))).tolist()
@@ -124,6 +125,7 @@ def run(args) -> dict[str, Any]:
     features_all, labels_all = to_matrix(public)
     folds = StratifiedGroupKFold(n_splits=args.folds, shuffle=True, random_state=args.seed)
     cv: dict[str, list[float]] = {name: [] for name in build_models(args.seed)}
+    cv_auc: dict[str, list[float]] = {name: [] for name in build_models(args.seed)}
     for fold, (train_index, test_index) in enumerate(folds.split(features_all, labels_all, groups)):
         assert not {groups[i] for i in train_index} & {groups[i] for i in test_index}
         train = augment_records([public[i] for i in train_index], args.copias_oclusao, args.seed + fold, gate=public_gate)
@@ -131,6 +133,7 @@ def run(args) -> dict[str, Any]:
         for name, model in build_models(args.seed).items():
             model.fit(x_train, y_train)
             cv[name].append(macro_f1(labels_all[test_index], model.predict(features_all[test_index])))
+            cv_auc[name].append(roc_auc_macro(model.predict_proba(features_all[test_index]), labels_all[test_index]))
 
     report: dict[str, Any] = {
         "aviso": "Rótulos públicos derivados de atividade + geometria do MPII; teste externo com poucos "
@@ -142,6 +145,9 @@ def run(args) -> dict[str, Any]:
                   "classes_camera": dict(Counter(r["posture_label"] for r in camera))},
         "validacao_cruzada_publica_macro_f1": {name: {"media": float(sum(v) / len(v)), "folds": v}
                                                for name, v in cv.items()},
+        "validacao_cruzada_publica_roc_auc": {name: {"media": float(sum(x for x in v if x is not None) /
+                                                              max(1, sum(x is not None for x in v))), "folds": v}
+                                              for name, v in cv_auc.items()},
     }
 
     augmented_public = augment_records(public, args.copias_oclusao, args.seed, gate=public_gate)
@@ -171,7 +177,8 @@ def markdown(report: dict[str, Any]) -> str:
              "## Dados", "", "```", json.dumps(report["dados"], ensure_ascii=False, indent=2), "```", "",
              "## Validação cruzada por grupo (somente dados públicos)", ""]
     for name, stats in report["validacao_cruzada_publica_macro_f1"].items():
-        lines.append(f"- {name}: macro F1 médio {stats['media']:.3f}")
+        auc = report["validacao_cruzada_publica_roc_auc"][name]["media"]
+        lines.append(f"- {name}: macro F1 médio {stats['media']:.3f} · ROC-AUC macro médio {auc:.3f}")
     external = report.get("teste_externo_camera")
     if external:
         lines += ["", "## Teste externo nas amostras da câmera (nunca vistas no treino)", "",
@@ -179,6 +186,13 @@ def markdown(report: dict[str, Any]) -> str:
                   "|---|" + "---|" * len(OCCLUSION_SCENARIOS)]
         for name, result in external.items():
             cells = [f"{result['por_cenario'][s]['macro_f1']:.3f}" for s in OCCLUSION_SCENARIOS]
+            lines.append(f"| {name} | " + " | ".join(cells) + " |")
+        lines += ["", "ROC-AUC macro (um-contra-todos) no teste externo:", "",
+                  "| Modelo | " + " | ".join(OCCLUSION_SCENARIOS) + " |",
+                  "|---|" + "---|" * len(OCCLUSION_SCENARIOS)]
+        for name, result in external.items():
+            cells = ["—" if result["por_cenario"][s]["roc_auc"] is None else f"{result['por_cenario'][s]['roc_auc']:.3f}"
+                     for s in OCCLUSION_SCENARIOS]
             lines.append(f"| {name} | " + " | ".join(cells) + " |")
         geometric = next(iter(external.values())).get("regra_geometrica")
         if geometric:

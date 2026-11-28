@@ -12,6 +12,7 @@ import { installFallSeverity } from "./fall-severity.js";
 import { installFallDemo } from "./fall-demo.js";
 import { installActivity } from "./activity.js";
 import { installRoutineSimulation } from "./routine-sim.js";
+import { installMultiPerson } from "./multi-person.js";
 
 const app = {
     camera: document.getElementById("camera"),
@@ -71,6 +72,7 @@ installPose(app);
 installFallDemo(app);
 installActivity(app);
 installRoutineSimulation(app);
+installMultiPerson(app);
 installCamera(app);
 installSensors(app);
 
