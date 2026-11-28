@@ -34,7 +34,7 @@ from urllib.parse import parse_qs, urlparse
 ROOM_PATTERN = re.compile(r"^/api/alertas/([A-Za-z0-9]{6,32})$")
 MAX_BODY = 2048
 MAX_ALERTS_PER_ROOM = 100
-ALLOWED_FIELDS = {"nivel": int, "titulo": str, "texto": str, "pessoa": str, "hora": str, "simulacao": bool, "tipo": str}
+ALLOWED_FIELDS = {"uid": str, "nivel": int, "titulo": str, "texto": str, "pessoa": str, "hora": str, "simulacao": bool, "tipo": str}
 
 
 class AlertStore:

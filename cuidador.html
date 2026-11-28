@@ -86,30 +86,34 @@
     <h3>AVISOS RECEBIDOS</h3>
     <ul id="history"><li class="empty">Nenhum aviso ainda.</li></ul>
 
-    <footer>Protótipo acadêmico experimental, não é dispositivo médico.<br>Só o texto do aviso é recebido; nenhuma imagem sai da câmera.</footer>
+    <footer>Protótipo acadêmico experimental, não é dispositivo médico.<br>Só o texto do aviso é recebido (via ntfy.sh); nenhuma imagem sai da câmera.</footer>
 
-    <script>
+    <script type="module">
+        import { fromNtfy, topicFor, CAREGIVER_CONFIG } from "./js/caregiver.js";
+
         const room = new URLSearchParams(location.search).get("sala") ?? "";
+        const validRoom = /^[A-Za-z0-9]{6,32}$/.test(room);
         const $ = id => document.getElementById(id);
         const hero = $("hero");
+        const seen = new Set();
         let lastId = 0;
-        let first = true;
         let audio = null;
         let alarmTimer = null;
-        let failures = 0;
+        const channels = { ntfy: false, local: false };
         const icons = {
             ok: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
             alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>'
         };
 
         $("room").textContent = room ? `sala ${room}` : "sem sala";
-        if (!/^[A-Za-z0-9]{6,32}$/.test(room)) {
+        if (!validRoom) {
             $("error").hidden = false;
             $("error").textContent = "Link incompleto: abra o painel pelo QR code da aba Configurações do VidaSegura IA.";
         }
 
-        function setConnection(ok) {
+        function setConnection() {
             const node = $("connection");
+            const ok = channels.ntfy || channels.local;
             node.dataset.state = ok ? "ok" : "error";
             node.querySelector("span").textContent = ok ? "Conectado" : "Sem conexão";
         }
@@ -172,24 +176,47 @@
             while (list.children.length > 30) list.lastChild.remove();
         }
 
-        async function poll() {
-            if (!/^[A-Za-z0-9]{6,32}$/.test(room)) return;
+        // O mesmo aviso pode chegar pelos dois canais: mostra só uma vez.
+        function receive(alert, { silent = false } = {}) {
+            const key = alert.uid ?? `${alert.titulo}|${alert.hora}|${alert.texto}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            addHistory(alert);
+            if (silent) return;
+            show(alert);
+            alarm(alert.tipo === "encerrado" ? 0 : alert.nivel);
+        }
+
+        // Canal 1: ntfy.sh (funciona em qualquer hospedagem, inclusive Netlify).
+        function listenNtfy() {
+            const source = new EventSource(`${CAREGIVER_CONFIG.ntfyUrl}${topicFor(room)}/sse`);
+            source.onopen = () => { channels.ntfy = true; setConnection(); };
+            source.onerror = () => { channels.ntfy = source.readyState === EventSource.OPEN; setConnection(); };
+            source.onmessage = event => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.event === "message") receive(fromNtfy(data));
+                } catch (error) { /* mensagem fora do formato: ignora */ }
+            };
+        }
+
+        // Canal 2: servidor local (python serve.py), quando existir.
+        async function pollLocal(first = false) {
             try {
-                const response = await fetch(`./api/alertas/${room}?depois=${lastId}`, { cache: "no-store" });
-                if (!response.ok) throw new Error(response.status);
+                const response = await fetch(`${CAREGIVER_CONFIG.endpoint}${room}?depois=${lastId}`, { cache: "no-store" });
+                if (!response.ok || !(response.headers.get("content-type") ?? "").includes("json")) throw new Error("sem servidor local");
                 const { alertas } = await response.json();
-                failures = 0;
-                setConnection(true);
+                channels.local = true;
                 for (const alert of alertas) {
                     lastId = Math.max(lastId, alert.id);
-                    addHistory(alert);
-                    if (!first) { show(alert); alarm(alert.tipo === "encerrado" ? 0 : alert.nivel); }
+                    receive(alert, { silent: first });
                 }
-                first = false;
+                setTimeout(pollLocal, 1500);
             } catch (error) {
-                failures++;
-                if (failures >= 2) setConnection(false);
+                // Site estático (ex.: Netlify): não há servidor local; o ntfy cuida dos avisos.
+                channels.local = false;
             }
+            setConnection();
         }
 
         $("unlock").addEventListener("click", async () => {
@@ -208,13 +235,14 @@
         $("ack").addEventListener("click", () => {
             stopAlarm();
             $("heroDetail").textContent = "Você confirmou que vai verificar a pessoa.";
-            $("ack").hidden = true;
-            setTimeout(() => { $("ack").hidden = false; }, 100);
             hero.dataset.level = "1";
         });
 
-        poll();
-        setInterval(poll, 1500);
+        if (validRoom) {
+            listenNtfy();
+            pollLocal(true);
+        }
     </script>
+
 </body>
 </html>

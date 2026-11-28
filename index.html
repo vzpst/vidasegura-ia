@@ -167,7 +167,7 @@
                                 <div><strong id="fallAlertTitle">Possível queda</strong><p id="fallAlertText">Verifique a pessoa.</p></div>
                                 <button id="fallAcknowledge" class="button button-primary" type="button">Estou bem</button>
                             </div>
-                            <p class="analysis-note"><svg><use href="#icon-shield"/></svg> Protótipo experimental, não é dispositivo médico. Nenhuma queda é confirmada; os níveis usam tempos provisórios. <span id="appVersion" class="app-version">versão 2026-11-28.2</span></p>
+                            <p class="analysis-note"><svg><use href="#icon-shield"/></svg> Protótipo experimental, não é dispositivo médico. Nenhuma queda é confirmada; os níveis usam tempos provisórios. <span id="appVersion" class="app-version">versão 2026-11-28.3</span></p>
                         </aside>
                     </div>
                 </section>
@@ -250,7 +250,7 @@
                 </section>
 
                 <section class="section-block" id="settings" aria-labelledby="settingsHeading">
-                    <div class="section-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h2 id="settingsHeading">Configurações</h2><p class="section-description">Aviso de possível queda no celular de um cuidador. Só o texto do aviso é enviado, nunca imagens.</p></div></div>
+                    <div class="section-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h2 id="settingsHeading">Configurações</h2><p class="section-description">Aviso de possível queda no celular de um cuidador. Só o texto do aviso é enviado (pelo serviço público ntfy.sh), nunca imagens. Funciona também em sites publicados, como o Netlify.</p></div></div>
                     <div class="surface-card caregiver-card">
                         <div class="caregiver-qr-column">
                             <div id="caregiverQr" class="caregiver-qr" aria-label="QR code do painel do cuidador"></div>
@@ -270,9 +270,9 @@
                                 <button id="caregiverNewRoom" class="button button-quiet" type="button">Gerar nova sala</button>
                             </div>
                             <details class="caregiver-ntfy">
-                                <summary>Opcional: notificação com o celular bloqueado (app ntfy)</summary>
-                                <p>Instale o app gratuito <strong>ntfy</strong>, assine um tópico com nome difícil de adivinhar e escreva o mesmo nome aqui. O texto do aviso passa pelo servidor público ntfy.sh.</p>
-                                <div class="caregiver-ntfy-row"><input id="ntfyTopic" type="text" placeholder="ex.: vidasegura-lucia-7k2p" autocomplete="off" aria-label="Tópico do ntfy"><button id="ntfySave" class="button button-secondary" type="button">Salvar</button></div>
+                                <summary>Opcional: aviso com o celular bloqueado (app ntfy)</summary>
+                                <p>Instale o app gratuito <strong>ntfy</strong> no celular do cuidador, toque em “+” e assine o tópico abaixo. Os avisos chegam como notificação mesmo com a tela desligada.</p>
+                                <div class="caregiver-ntfy-row"><code id="caregiverTopic" class="caregiver-topic">—</code><button id="caregiverCopyTopic" class="button button-secondary" type="button">Copiar</button></div>
                             </details>
                             <p id="caregiverLast" class="caregiver-last">Nenhum aviso enviado nesta sessão.</p>
                         </div>
@@ -287,6 +287,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script type="module" src="js/main.js?v=2026-11-28.2"></script>
+    <script type="module" src="js/main.js?v=2026-11-28.3"></script>
 </body>
 </html>
