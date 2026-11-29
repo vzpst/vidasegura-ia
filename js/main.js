@@ -14,6 +14,7 @@ import { installActivity } from "./activity.js";
 import { installRoutineSimulation } from "./routine-sim.js";
 import { installMultiPerson } from "./multi-person.js";
 import { installCaregiver } from "./caregiver.js";
+import { installCameraView } from "./camera-view.js";
 
 const app = {
     camera: document.getElementById("camera"),
@@ -75,6 +76,7 @@ installActivity(app);
 installRoutineSimulation(app);
 installCaregiver(app);
 installMultiPerson(app);
+installCameraView(app);
 installCamera(app);
 installSensors(app);
 

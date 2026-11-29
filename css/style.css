@@ -531,3 +531,30 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (max-width: 640px) { .caregiver-card { grid-template-columns: 1fr; } }
 
 .caregiver-topic { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 12px; word-break: break-all; }
+
+/* ---------- Vídeo no formato real da câmera (sem faixas pretas) ---------- */
+.video-container { --video-max-height: 570px; }
+.video-container.has-video {
+    aspect-ratio: var(--video-ratio);
+    width: min(100%, calc(var(--video-max-height) * var(--video-ratio)));
+    min-height: 0;
+    max-height: none;
+    margin-inline: auto;
+    transition: width .2s ease;
+}
+.model-loading { position: absolute; inset: auto 12px 12px; z-index: 3; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(16,22,30,.78); color: #fff; backdrop-filter: blur(4px); }
+.model-loading[hidden] { display: none; }
+.model-loading strong { font-size: 12px; }
+.model-loading small { grid-column: 2; color: #c6d2dc; font-size: 10px; }
+.model-spinner { grid-row: span 2; width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: model-spin .9s linear infinite; }
+@keyframes model-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .model-spinner { animation: none; } }
+@media (max-width: 820px) {
+    /* No celular, o vídeo usa quase toda a altura da tela. */
+    .video-container { --video-max-height: 78vh; --video-max-height: 78svh; }
+    .video-container.has-video { border-radius: 12px; }
+}
+@media (max-width: 640px) {
+    .camera-card { padding: 10px; }
+    .camera-card .card-heading { margin-bottom: 10px; }
+}
