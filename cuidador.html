@@ -3,90 +3,581 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#121c26">
+    <meta name="theme-color" content="#f3f6fb">
     <title>VidaSegura IA | Painel do cuidador</title>
+    <script>
+        try {
+            const saved = localStorage.getItem("vidaSeguraTheme");
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (saved === "dark" || (!saved && prefersDark)) {
+                document.documentElement.dataset.theme = "dark";
+                document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0b111e");
+            }
+        } catch (error) { /* ignora se armazenamento estiver bloqueado */ }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #f4f6f9; --surface: #ffffff; --ink: #1f2933; --muted: #6b7684; --line: #e2e7ee;
-            --ok: #22a06b; --ok-bg: #e6f6ee; --info: #398fc0; --info-bg: #e7f2fa;
-            --warn: #d9891f; --warn-bg: #fdf1df; --danger: #d64545; --danger-bg: #fde8e8;
+            color-scheme: light;
+            --page: #f3f6fb;
+            --page-glow-1: rgba(14, 165, 233, 0.08);
+            --page-glow-2: rgba(13, 148, 136, 0.06);
+            --surface: #ffffff;
+            --surface-alt: #f8fafd;
+            --surface-hover: #f0f6fc;
+            --topbar-bg: rgba(248, 250, 252, 0.86);
+            --blue: #0ea5e9;
+            --blue-strong: #0284c7;
+            --blue-hover: #0369a1;
+            --teal: #0d9488;
+            --violet: #6d28d9;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --text-subtle: #334155;
+            --text-faint: #94a3b8;
+            --line: #e2e8f0;
+            --line-soft: #eef2f7;
+            --blue-tint: #e0f2fe;
+            --violet-tint: #ede9fe;
+            --green-tint: #dcfce7;
+            --amber-tint: #fef3c7;
+            --state-success: #059669;
+            --state-success-bg: #ecfdf5;
+            --state-processing: #0284c7;
+            --state-processing-bg: #f0f9ff;
+            --state-attention: #d97706;
+            --state-attention-bg: #fffbeb;
+            --state-error: #dc2626;
+            --state-error-bg: #fef2f2;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --indigo: #6366f1;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 14px 36px -8px rgba(2, 132, 199, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
         }
-        @media (prefers-color-scheme: dark) {
-            :root { --bg: #11161d; --surface: #1b232d; --ink: #eef2f6; --muted: #9aa6b4; --line: #2a3441;
-                --ok-bg: #173628; --info-bg: #152d3e; --warn-bg: #3a2a12; --danger-bg: #3d1a1a; }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --page: #0b111e;
+            --page-glow-1: rgba(56, 189, 248, 0.09);
+            --page-glow-2: rgba(20, 184, 166, 0.07);
+            --surface: #131c2e;
+            --surface-alt: #1a253b;
+            --surface-hover: #1e2b45;
+            --topbar-bg: rgba(11, 17, 30, 0.84);
+            --blue: #38bdf8;
+            --blue-strong: #38bdf8;
+            --blue-hover: #7dd3fc;
+            --teal: #2dd4bf;
+            --violet: #a78bfa;
+            --ink: #f1f5f9;
+            --muted: #94a3b8;
+            --text-subtle: #e2e8f0;
+            --text-faint: #64748b;
+            --line: rgba(148, 163, 184, 0.14);
+            --line-soft: rgba(148, 163, 184, 0.09);
+            --blue-tint: rgba(56, 189, 248, 0.14);
+            --violet-tint: rgba(167, 139, 250, 0.15);
+            --green-tint: rgba(52, 211, 153, 0.14);
+            --amber-tint: rgba(251, 191, 36, 0.15);
+            --state-success: #34d399;
+            --state-success-bg: rgba(16, 185, 129, 0.14);
+            --state-processing: #38bdf8;
+            --state-processing-bg: rgba(56, 189, 248, 0.14);
+            --state-attention: #fbbf24;
+            --state-attention-bg: rgba(245, 158, 11, 0.15);
+            --state-error: #f87171;
+            --state-error-bg: rgba(239, 68, 68, 0.15);
+            --green: #34d399;
+            --amber: #fbbf24;
+            --red: #f87171;
+            --indigo: #818cf8;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+            --shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 16px 40px -8px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(56, 189, 248, 0.08);
         }
+
         * { box-sizing: border-box; }
-        html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; }
-        body { min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
-        header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-        .mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #4aa3d6; color: #fff; font: 800 14px Manrope, sans-serif; }
-        header h1 { margin: 0; font: 800 17px/1.2 Manrope, sans-serif; }
-        header p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
-        .connection { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--muted); }
+        html, body { margin: 0; }
+        body {
+            min-height: 100dvh;
+            background-color: var(--page);
+            background-image:
+                radial-gradient(900px 520px at 88% -8%, var(--page-glow-1), transparent 65%),
+                radial-gradient(700px 460px at 14% 18%, var(--page-glow-2), transparent 65%);
+            background-attachment: fixed;
+            color: var(--ink);
+            font: 14px/1.55 "DM Sans", system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        button { font: inherit; }
+        button:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+        svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* ---------- Topbar ---------- */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--line);
+            background: var(--topbar-bg);
+            backdrop-filter: blur(16px);
+        }
+        .topbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: min(100%, 980px);
+            margin: 0 auto;
+            padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .mark {
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0d9488 100%);
+            color: #ffffff;
+            font: 800 14px "Manrope", sans-serif;
+            letter-spacing: -.4px;
+            box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.42);
+        }
+        .eyebrow {
+            margin: 0 0 2px;
+            color: var(--blue-strong);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+        .eyebrow span { margin: 0 5px; color: var(--text-faint); }
+        .brand h1 { margin: 0; font: 800 18px/1.2 "Manrope", sans-serif; letter-spacing: -.4px; }
+        .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+        .topbar-actions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+        .theme-toggle {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--surface);
+            color: var(--text-subtle);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: background .15s ease, border-color .15s ease, color .15s ease;
+        }
+        .theme-toggle:hover { background: var(--surface-hover); border-color: var(--blue); color: var(--blue-strong); }
+        .theme-toggle svg { width: 18px; height: 18px; }
+        .connection {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+        }
         .connection i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-        .connection[data-state="ok"] i { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
-        .connection[data-state="error"] i { background: var(--danger); }
-        .hero { position: relative; overflow: hidden; padding: 26px 20px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); text-align: center; transition: background .3s; }
-        .hero .icon { display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); }
-        .hero .icon svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .hero h2 { margin: 0; font: 800 26px/1.15 Manrope, sans-serif; }
-        .hero .detail { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
-        .hero .meta { margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
-        .tag { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: #d68414; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+        .connection[data-state="ok"] { color: var(--state-success); }
+        .connection[data-state="ok"] i { background: var(--state-success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--state-success) 24%, transparent); }
+        .connection[data-state="error"] { color: var(--state-error); }
+        .connection[data-state="error"] i { background: var(--state-error); }
+
+        /* ---------- Main Layout ---------- */
+        .page-wrap {
+            width: min(100%, 980px);
+            margin: 0 auto;
+            padding: 24px 18px max(28px, env(safe-area-inset-bottom));
+        }
+        .section-block { margin-bottom: 28px; }
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .section-heading h2 { margin: 0; font: 800 18px/1.25 "Manrope", sans-serif; letter-spacing: -.35px; }
+        .section-description { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .surface-card {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        /* ---------- Hero Status Card ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 28px 22px;
+            border-radius: 20px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            transition: background .25s ease, border-color .25s ease;
+        }
+        .hero .icon {
+            display: grid;
+            place-items: center;
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: var(--state-success-bg);
+            color: var(--state-success);
+            box-shadow: 0 0 0 8px color-mix(in srgb, var(--state-success) 8%, transparent);
+        }
+        .hero .icon svg { width: 40px; height: 40px; stroke-width: 2; }
+        .hero h2 { margin: 0; font: 800 25px/1.15 "Manrope", sans-serif; letter-spacing: -.5px; }
+        .hero .detail { margin: 8px auto 0; max-width: 520px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+        .hero .meta { margin-top: 12px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+        .tag {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--state-attention);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .04em;
+        }
         .tag[hidden] { display: none; }
-        .hero[data-level="1"] { background: var(--info-bg); border-color: transparent; }
-        .hero[data-level="1"] .icon { background: var(--info); color: #fff; }
-        .hero[data-level="2"] { background: var(--warn-bg); border-color: transparent; }
-        .hero[data-level="2"] .icon { background: var(--warn); color: #fff; }
-        .hero[data-level="3"] { background: var(--danger); border-color: transparent; color: #fff; animation: pulse 1.1s infinite; }
-        .hero[data-level="3"] .icon { background: #fff; color: var(--danger); }
-        .hero[data-level="3"] .detail, .hero[data-level="3"] .meta { color: #fff; }
-        @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(214,69,69,.25); } }
+        .hero[data-level="1"] { background: var(--state-processing-bg); border-color: color-mix(in srgb, var(--state-processing) 28%, transparent); }
+        .hero[data-level="1"] .icon { background: var(--state-processing); color: #fff; box-shadow: 0 0 0 8px color-mix(in srgb, var(--state-processing) 16%, transparent); }
+        .hero[data-level="2"] { background: var(--state-attention-bg); border-color: color-mix(in srgb, var(--state-attention) 32%, transparent); }
+        .hero[data-level="2"] .icon { background: var(--state-attention); color: #fff; box-shadow: 0 0 0 8px color-mix(in srgb, var(--state-attention) 16%, transparent); }
+        .hero[data-level="3"] { background: var(--state-error); border-color: transparent; color: #fff; animation: pulse 1.1s infinite; }
+        .hero[data-level="3"] .icon { background: #fff; color: var(--state-error); box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.22); }
+        .hero[data-level="3"] .detail, .hero[data-level="3"] .meta { color: rgba(255, 255, 255, 0.94); }
+        @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0.24); } }
         @media (prefers-reduced-motion: reduce) { .hero[data-level="3"] { animation: none; } }
-        button { font: 700 15px "DM Sans", sans-serif; border: 0; border-radius: 14px; padding: 15px 18px; width: 100%; cursor: pointer; }
-        .primary { background: #4aa3d6; color: #fff; margin-top: 14px; }
-        .ack { margin-top: 16px; background: #fff; color: var(--danger); }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+        }
+        .btn-action:not(:disabled):active { transform: translateY(1px); }
+        .primary {
+            margin-top: 14px;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--blue-strong) 100%);
+            color: #fff;
+            box-shadow: 0 6px 18px -4px rgba(2, 132, 199, 0.42);
+        }
+        .primary:disabled { opacity: .65; cursor: default; box-shadow: none; }
+        .ack { margin: 16px auto 0; max-width: 320px; background: #fff; color: var(--state-error); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); }
         .hero:not([data-level="2"]):not([data-level="3"]) .ack { display: none; }
-        .hero[data-level="2"] .ack { color: var(--warn); }
+        .hero[data-level="2"] .ack { color: var(--state-attention); }
         .unlock[hidden], .ack[hidden] { display: none; }
-        h3 { margin: 22px 4px 10px; font: 800 13px Manrope, sans-serif; letter-spacing: .06em; color: var(--muted); }
-        ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-        li { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-        li i { width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--ok); }
-        li[data-level="1"] i { background: var(--info); } li[data-level="2"] i { background: var(--warn); } li[data-level="3"] i { background: var(--danger); }
-        li strong { display: block; font-size: 14px; } li small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.4; }
-        li time { color: var(--muted); font-size: 12px; font-weight: 700; }
-        .empty { color: var(--muted); font-size: 13px; padding: 6px 4px; background: none; border: 0; display: block; }
-        footer { margin-top: 22px; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
-        .error { margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--danger-bg); color: var(--danger); font-size: 13px; }
+
+        .error {
+            margin: 14px 0 0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid color-mix(in srgb, var(--state-error) 28%, transparent);
+            background: var(--state-error-bg);
+            color: var(--state-error);
+            font-size: 13px;
+            font-weight: 500;
+        }
         .error[hidden] { display: none; }
+
+        /* ---------- Alerts History ---------- */
+        .alerts-card { padding: 8px 18px; }
+        .alerts-list { margin: 0; padding: 0; list-style: none; }
+        .alerts-list li {
+            display: grid;
+            grid-template-columns: 10px 1fr auto;
+            gap: 12px;
+            align-items: start;
+            padding: 14px 4px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .alerts-list li:last-child { border-bottom: 0; }
+        .alerts-list li i { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--state-success); }
+        .alerts-list li[data-level="1"] i { background: var(--state-processing); }
+        .alerts-list li[data-level="2"] i { background: var(--state-attention); }
+        .alerts-list li[data-level="3"] i { background: var(--state-error); }
+        .alerts-list li strong { display: block; font-size: 13.5px; color: var(--ink); }
+        .alerts-list li small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+        .alerts-list li time { color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .alerts-list .empty { display: block; padding: 18px 4px; color: var(--muted); font-size: 13px; border: 0; }
+
+        /* ---------- Weekly Routine Analysis ---------- */
+        .weekly-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .metric-card { padding: 15px 16px; }
+        .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .metric-icon {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+        }
+        .metric-icon svg { width: 17px; height: 17px; }
+        .metric-icon.indigo { background: var(--violet-tint); color: var(--violet); }
+        .metric-icon.green { background: var(--green-tint); color: var(--state-success); }
+        .metric-icon.blue { background: var(--blue-tint); color: var(--blue-strong); }
+        .metric-icon.amber { background: var(--amber-tint); color: var(--state-attention); }
+        .metric-kicker { color: var(--text-faint); font-size: 9.5px; font-weight: 800; letter-spacing: .6px; }
+        .metric-card p { margin: 0; color: var(--muted); font-size: 11.5px; }
+        .metric-card strong { display: block; margin-top: 3px; font: 800 17px/1.25 "Manrope", sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+        .weekly-card { padding: 20px; }
+        .weekly-legend { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface-alt);
+            color: var(--text-subtle);
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .legend-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--chip-color, var(--blue)); }
+
+        .weekly-days { display: grid; gap: 11px; }
+        .day-row {
+            display: grid;
+            grid-template-columns: 92px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--line-soft);
+        }
+        .day-row.is-today {
+            border-color: color-mix(in srgb, var(--blue-strong) 35%, transparent);
+            background: var(--state-processing-bg);
+        }
+        .day-label strong { display: block; font: 700 13px "Manrope", sans-serif; color: var(--ink); }
+        .day-label span { display: block; font-size: 11px; color: var(--muted); }
+        .day-bar {
+            display: flex;
+            height: 16px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--line-soft);
+            gap: 2px;
+            padding: 2px;
+        }
+        .day-seg { height: 100%; border-radius: 999px; transition: width .25s ease; }
+        .day-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .day-status[data-mood="ok"] { background: var(--state-success-bg); color: var(--state-success); }
+        .day-status[data-mood="info"] { background: var(--state-processing-bg); color: var(--state-processing); }
+        .day-status[data-mood="warn"] { background: var(--state-attention-bg); color: var(--state-attention); }
+        .day-status[data-mood="alert"] { background: var(--state-error-bg); color: var(--state-error); }
+
+        .weekly-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: 16px 0 0;
+            padding: 11px 13px;
+            border-radius: 11px;
+            background: var(--surface-alt);
+            border: 1px solid var(--line-soft);
+            color: var(--text-subtle);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .weekly-note svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--blue-strong); }
+
+        footer {
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        @media (max-width: 760px) {
+            .weekly-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .topbar-inner { padding: max(12px, env(safe-area-inset-top)) 14px 12px; }
+            .brand h1 { font-size: 16px; }
+            .connection span { display: none; }
+            .page-wrap { padding: 18px 14px max(24px, env(safe-area-inset-bottom)); }
+            .day-row { grid-template-columns: 1fr auto; gap: 8px; }
+            .day-bar { grid-column: 1 / -1; order: 3; }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <span class="mark">VS</span>
-        <div><h1>Painel do cuidador</h1><p>VidaSegura IA · <span id="room">—</span></p></div>
-        <span id="connection" class="connection" data-state="waiting"><i></i><span>Conectando</span></span>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="mark">VS</span>
+                <div>
+                    <p class="eyebrow">VIDASEGURA IA <span>/</span> CUIDADOR</p>
+                    <h1>Painel do cuidador</h1>
+                    <p>Monitoramento remoto · <span id="room">—</span></p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Alternar tema">
+                    <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                </button>
+                <span id="connection" class="connection" data-state="waiting"><i></i><span>Conectando</span></span>
+            </div>
+        </div>
     </header>
 
-    <section id="hero" class="hero" data-level="0" aria-live="assertive">
-        <div class="icon" aria-hidden="true"><svg id="heroIcon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <h2 id="heroTitle">Tudo tranquilo</h2>
-        <p id="heroDetail" class="detail">Nenhum aviso de queda. Mantenha esta página aberta.</p>
-        <div id="heroMeta" class="meta"></div>
-        <span id="heroTag" class="tag" hidden>SIMULAÇÃO</span>
-        <button id="ack" class="ack" type="button">Ciente, vou verificar</button>
-    </section>
+    <main class="page-wrap">
+        <section class="section-block">
+            <section id="hero" class="hero" data-level="0" aria-live="assertive">
+                <div class="icon" aria-hidden="true"><svg id="heroIcon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                <h2 id="heroTitle">Tudo tranquilo</h2>
+                <p id="heroDetail" class="detail">Nenhum aviso de queda. Mantenha esta página aberta.</p>
+                <div id="heroMeta" class="meta"></div>
+                <span id="heroTag" class="tag" hidden>SIMULAÇÃO</span>
+                <button id="ack" class="btn-action ack" type="button">Ciente, vou verificar</button>
+            </section>
 
-    <button id="unlock" class="primary unlock" type="button">🔔 Ativar som e vibração</button>
-    <p id="error" class="error" hidden></p>
+            <button id="unlock" class="btn-action primary unlock" type="button">🔔 Ativar som e vibração</button>
+            <p id="error" class="error" hidden></p>
+        </section>
 
-    <h3>AVISOS RECEBIDOS</h3>
-    <ul id="history"><li class="empty">Nenhum aviso ainda.</li></ul>
+        <section class="section-block" aria-labelledby="alertsHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ALERTAS EM TEMPO REAL</p>
+                    <h2 id="alertsHeading">Avisos recebidos</h2>
+                    <p class="section-description">Registro cronológico das notificações enviadas pela câmera monitorada.</p>
+                </div>
+                <span id="alertsCount" class="pill-badge">0 avisos na sessão</span>
+            </div>
+            <div class="surface-card alerts-card">
+                <ul id="history" class="alerts-list"><li class="empty">Nenhum aviso ainda.</li></ul>
+            </div>
+        </section>
 
-    <footer>Protótipo acadêmico experimental, não é dispositivo médico.<br>Só o texto do aviso é recebido (via ntfy.sh); nenhuma imagem sai da câmera.</footer>
+        <section class="section-block" aria-labelledby="weeklyHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ACOMPANHAMENTO SEMANAL</p>
+                    <h2 id="weeklyHeading">Histórico de análise semanal da rotina</h2>
+                    <p class="section-description">Exemplo ilustrativo de como o padrão dos últimos 7 dias pode ser apresentado. Os dias anteriores são fictícios; só os alertas desta sessão são reais.</p>
+                </div>
+                <span class="pill-badge">Dados ilustrativos</span>
+            </div>
+
+            <div class="weekly-metrics">
+                <article class="surface-card metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon indigo"><svg viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></span>
+                        <span class="metric-kicker">SONO</span>
+                    </div>
+                    <p>Média noturna</p>
+                    <strong id="weeklySleepAvg">7h 45min</strong>
+                </article>
+                <article class="surface-card metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon green"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m8 21 3-6 3 3v3M7 12l3-3 3 1 2 3h3M11 9l-1 6"/></svg></span>
+                        <span class="metric-kicker">MOBILIDADE</span>
+                    </div>
+                    <p>Caminhada / dia</p>
+                    <strong id="weeklyWalkAvg">42 min</strong>
+                </article>
+                <article class="surface-card metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon blue"><svg viewBox="0 0 24 24"><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/></svg></span>
+                        <span class="metric-kicker">REFEIÇÕES</span>
+                    </div>
+                    <p>Regularidade</p>
+                    <strong id="weeklyMealsAvg">3,0 / dia</strong>
+                </article>
+                <article class="surface-card metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon amber"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        <span class="metric-kicker">SEGURANÇA</span>
+                    </div>
+                    <p>Quedas nesta sessão</p>
+                    <strong id="weeklyAlertsTotal">0 ocorrências</strong>
+                </article>
+            </div>
+
+            <article class="surface-card weekly-card">
+                <div class="weekly-legend" aria-label="Legenda das atividades">
+                    <span class="legend-chip" style="--chip-color: var(--indigo)"><i></i>Sono</span>
+                    <span class="legend-chip" style="--chip-color: var(--teal)"><i></i>Refeições</span>
+                    <span class="legend-chip" style="--chip-color: var(--blue)"><i></i>TV e Leitura</span>
+                    <span class="legend-chip" style="--chip-color: var(--amber)"><i></i>Descanso</span>
+                    <span class="legend-chip" style="--chip-color: var(--green)"><i></i>Caminhada</span>
+                </div>
+
+                <div id="weeklyDays" class="weekly-days"></div>
+
+                <p class="weekly-note">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+                    <span id="weeklySummaryText">Exemplo: rotina semanal consistente, com sono e refeições na faixa habitual. Nenhum aviso de queda nesta sessão.</span>
+                </p>
+            </article>
+        </section>
+
+        <footer>Protótipo acadêmico experimental, não é dispositivo médico.<br>Só o texto do aviso é recebido (via ntfy.sh); nenhuma imagem sai da câmera.</footer>
+    </main>
 
     <script type="module">
         import { fromNtfy, topicFor, CAREGIVER_CONFIG } from "./js/caregiver.js";
@@ -99,11 +590,92 @@
         let lastId = 0;
         let audio = null;
         let alarmTimer = null;
+        let sessionAlertCount = 0;
+        let sessionFallCount = 0;
+        let inFallEvent = false; // um evento escala de nível 1 → 2 → 3: conta como uma queda só
         const channels = { ntfy: false, local: false };
         const icons = {
             ok: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
             alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>'
         };
+
+        // Tema claro/escuro sincronizado com a tela principal
+        const themeIcons = {
+            sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+            moon: '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>'
+        };
+        function syncThemeIcon() {
+            const isDark = document.documentElement.dataset.theme === "dark";
+            $("themeIcon").innerHTML = isDark ? themeIcons.moon : themeIcons.sun;
+            $("themeToggle").setAttribute("aria-label", isDark ? "Ativar tema claro" : "Ativar tema escuro");
+        }
+        syncThemeIcon();
+        $("themeToggle").addEventListener("click", () => {
+            const isDark = document.documentElement.dataset.theme === "dark";
+            const next = isDark ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", next === "dark" ? "#0b111e" : "#f3f6fb");
+            try { localStorage.setItem("vidaSeguraTheme", next); } catch (e) { /* ignora */ }
+            syncThemeIcon();
+        });
+
+        // Histórico semanal da rotina (últimos 7 dias, atualizando o dia de hoje com alertas da sessão)
+        const weeklyBaseline = [
+            { offset: -6, sleep: 34, meals: 12, leisure: 28, rest: 16, walk: 10, note: "Sono 7h50 · 3 refeições", mood: "ok", status: "Estável" },
+            { offset: -5, sleep: 33, meals: 12, leisure: 30, rest: 15, walk: 10, note: "Sono 7h40 · 45 min caminhada", mood: "ok", status: "Estável" },
+            { offset: -4, sleep: 31, meals: 11, leisure: 29, rest: 21, walk: 8,  note: "Mais descanso à tarde", mood: "info", status: "Atenção leve" },
+            { offset: -3, sleep: 35, meals: 12, leisure: 27, rest: 15, walk: 11, note: "Sono 8h00 · Boa mobilidade", mood: "ok", status: "Estável" },
+            { offset: -2, sleep: 32, meals: 12, leisure: 31, rest: 16, walk: 9,  note: "Rotina regular", mood: "ok", status: "Estável" },
+            { offset: -1, sleep: 34, meals: 12, leisure: 28, rest: 16, walk: 10, note: "Sono 7h45 · 3 refeições", mood: "ok", status: "Estável" },
+            { offset: 0,  sleep: 33, meals: 12, leisure: 29, rest: 16, walk: 10, note: "Em monitoramento hoje", mood: "info", status: "Hoje" }
+        ];
+
+        function formatDayName(offset) {
+            if (offset === 0) return { title: "Hoje", sub: new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) };
+            const d = new Date();
+            d.setDate(d.getDate() + offset);
+            const weekday = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+            return {
+                title: weekday.charAt(0).toUpperCase() + weekday.slice(1),
+                sub: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })
+            };
+        }
+
+        function renderWeeklyRoutine() {
+            const container = $("weeklyDays");
+            container.innerHTML = "";
+            for (const day of weeklyBaseline) {
+                const { title, sub } = formatDayName(day.offset);
+                const isToday = day.offset === 0;
+                const statusText = isToday && sessionFallCount > 0
+                    ? `${sessionFallCount} ${sessionFallCount === 1 ? "alerta" : "alertas"}`
+                    : day.status;
+                const mood = isToday && sessionFallCount > 0 ? "alert" : day.mood;
+                const note = isToday && sessionFallCount > 0
+                    ? `${sessionFallCount} possível(is) queda(s) registrada(s) hoje`
+                    : day.note;
+
+                const row = document.createElement("div");
+                row.className = `day-row${isToday ? " is-today" : ""}`;
+                row.innerHTML = `
+                    <div class="day-label"><strong>${title}</strong><span>${note} (${sub})</span></div>
+                    <div class="day-bar" aria-label="${title}: sono ${day.sleep}%, refeições ${day.meals}%, lazer ${day.leisure}%, descanso ${day.rest}%, caminhada ${day.walk}%">
+                        <span class="day-seg" style="width:${day.sleep}%;background:var(--indigo)" title="Sono"></span>
+                        <span class="day-seg" style="width:${day.meals}%;background:var(--teal)" title="Refeições"></span>
+                        <span class="day-seg" style="width:${day.leisure}%;background:var(--blue)" title="TV e Leitura"></span>
+                        <span class="day-seg" style="width:${day.rest}%;background:var(--amber)" title="Descanso"></span>
+                        <span class="day-seg" style="width:${day.walk}%;background:var(--green)" title="Caminhada"></span>
+                    </div>
+                    <span class="day-status" data-mood="${mood}">${statusText}</span>
+                `;
+                container.appendChild(row);
+            }
+            $("weeklyAlertsTotal").textContent = `${sessionFallCount} ${sessionFallCount === 1 ? "ocorrência" : "ocorrências"}`;
+            $("weeklySummaryText").textContent = sessionFallCount > 0
+                ? `Atenção: foram registrados ${sessionFallCount} aviso(s) de possível queda hoje. Verifique o idoso e acompanhe o histórico de avisos acima.`
+                : "Exemplo: rotina semanal consistente, com sono e refeições na faixa habitual. Nenhum aviso de queda nesta sessão.";
+        }
+        renderWeeklyRoutine();
 
         $("room").textContent = room ? `sala ${room}` : "sem sala";
         if (!validRoom) {
@@ -167,13 +739,24 @@
             const list = $("history");
             list.querySelector(".empty")?.remove();
             const item = document.createElement("li");
-            item.dataset.level = String(alert.tipo === "encerrado" ? 0 : alert.nivel ?? 0);
+            const level = alert.tipo === "encerrado" ? 0 : alert.nivel ?? 0;
+            item.dataset.level = String(level);
             item.innerHTML = "<i></i><div><strong></strong><small></small></div><time></time>";
             item.querySelector("strong").textContent = `${alert.titulo ?? "Aviso"}${alert.simulacao ? " · simulação" : ""}`;
             item.querySelector("small").textContent = [alert.pessoa, alert.texto].filter(Boolean).join(" — ");
             item.querySelector("time").textContent = alert.hora ?? "";
             list.prepend(item);
             while (list.children.length > 30) list.lastChild.remove();
+
+            sessionAlertCount += 1;
+            $("alertsCount").textContent = `${sessionAlertCount} ${sessionAlertCount === 1 ? "aviso na sessão" : "avisos na sessão"}`;
+            if (alert.tipo === "queda" && level >= 1 && !inFallEvent) {
+                inFallEvent = true;
+                sessionFallCount += 1;
+                renderWeeklyRoutine();
+            } else if (alert.tipo === "encerrado") {
+                inFallEvent = false;
+            }
         }
 
         // O mesmo aviso pode chegar pelos dois canais: mostra só uma vez.
@@ -243,6 +826,5 @@
             pollLocal(true);
         }
     </script>
-
 </body>
 </html>
