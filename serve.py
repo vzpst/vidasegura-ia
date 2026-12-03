@@ -24,6 +24,7 @@ from __future__ import annotations
 import functools
 import http.server
 import json
+import os
 import re
 import sys
 import threading
@@ -123,7 +124,9 @@ def make_server(port: int, host: str = "127.0.0.1") -> http.server.ThreadingHTTP
 
 def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-    with make_server(port) as server:
+    # No Docker o servidor precisa ouvir em 0.0.0.0 para o Nginx alcançá-lo pela rede do Compose.
+    host = os.environ.get("VIDASEGURA_HOST", "127.0.0.1")
+    with make_server(port, host) as server:
         print(f"VidaSegura IA em http://localhost:{port}  (Ctrl+C para parar)")
         server.serve_forever()
 

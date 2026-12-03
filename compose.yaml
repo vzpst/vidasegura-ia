@@ -1,0 +1,20 @@
+# VidaSegura IA com Docker Compose
+#   docker compose up -d --build   -> http://localhost:8085
+#   docker compose down
+services:
+  site:
+    build: .
+    container_name: vidasegura-site
+    ports:
+      - "8085:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    container_name: vidasegura-api
+    restart: unless-stopped
+    # Sem porta publicada: só o Nginx fala com ela, pela rede interna do Compose.

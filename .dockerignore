@@ -1,0 +1,11 @@
+.git
+.vscode
+ml
+data
+docs
+tests
+node_modules
+**/*.jsonl
+**/.env
+models/*
+!models/posture-forest.json
