@@ -1,0 +1,8 @@
+# A Vercel só serve o site estático; o Python fica fora (é treino e servidor local).
+ml
+tests
+docker
+serve.py
+Dockerfile
+compose.yaml
+.dockerignore
