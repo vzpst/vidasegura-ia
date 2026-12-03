@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "rm -rf public && mkdir -p public/models && cp -r index.html cuidador.html css js public/ && cp models/posture-forest.json public/models/",
+  "buildCommand": "R=$(dirname \"$(find /vercel . .. ../.. -maxdepth 3 -name cuidador.html -not -path '*/public/*' 2>/dev/null | head -n 1)\"); echo \"pasta atual: $(pwd) | raiz do site: $R\"; S=/tmp/vidasegura-site; rm -rf $S public && mkdir -p $S/models && cp -r \"$R/index.html\" \"$R/cuidador.html\" \"$R/css\" \"$R/js\" $S/ && cp \"$R/models/posture-forest.json\" $S/models/ && mv $S public",
   "outputDirectory": "public",
   "headers": [
     {
