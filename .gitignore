@@ -57,3 +57,6 @@ models/*
 
 # Documentos gerados localmente (não versionar)
 docs/*.pdf
+
+# Saída do build da Vercel
+public/
